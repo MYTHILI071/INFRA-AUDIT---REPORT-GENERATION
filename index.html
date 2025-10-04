@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Infra Audit Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{--bg:#f4f6f8;--card:#fff;--muted:#6b7280;--accent:#0ea5a4}
+    *{box-sizing:border-box}body{font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;margin:24px;background:var(--bg);color:#111}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600}
+    .card{background:var(--card);padding:16px;border-radius:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid #eef2f6;text-align:left;font-size:14px}
+    th{background:#f8fafb;color:var(--muted);font-weight:600}
+    .status{padding:6px 10px;border-radius:999px;font-weight:600;font-size:13px}
+    .status.compliant{background:#dcfce7;color:#166534}
+    .status.noncompliant{background:#fee2e2;color:#991b1b}
+    .actions a{margin-right:8px;color:var(--accent);text-decoration:none;font-weight:600}
+    .filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    .filters input,.filters select{padding:8px;border:1px solid #e6edf3;border-radius:8px}
+    .empty{padding:24px;text-align:center;color:var(--muted)}
+    @media(max-width:700px){table,thead,tbody,th,td,tr{display:block}th{display:none}td{border:none;padding:12px 8px}td::before{content:attr(data-label);display:block;font-weight:600;color:var(--muted);margin-bottom:6px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Infrastructure Audit Dashboard</h1>
+    <div>
+      <a class="btn" href="add_audit.html">+ New Audit</a>
+    </div>
+  </header>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <div class="filters">
+          <input id="filterSystem" placeholder="Filter system..." />
+          <input id="filterFrom" type="date" />
+          <input id="filterTo" type="date" />
+          <select id="filterStatus">
+            <option value="">All Status</option>
+            <option value="Compliant">Compliant</option>
+            <option value="Non-Compliant">Non-Compliant</option>
+          </select>
+        </div>
+      </div>
+      <div style="color:var(--muted);font-size:13px">Total audits: <span id="totalCount">3</span></div>
+    </div>
+
+    <table id="auditTable" aria-label="Audit list">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>System</th>
+          <th>IP Address</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="ID">3</td>
+          <td data-label="System">web-server-02</td>
+          <td data-label="IP Address">192.168.1.12</td>
+          <td data-label="Date">2025-09-10</td>
+          <td data-label="Status"><span class="status compliant">Compliant</span></td>
+          <td data-label="Actions" class="actions">
+            <a href="view_audit.html?id=3">View</a>
+            <a href="#" onclick="alert('PDF download simulation')">PDF</a>
+          </td>
+        </tr>
+        <tr>
+          <td data-label="ID">2</td>
+          <td data-label="System">db-server-01</td>
+          <td data-label="IP Address">10.0.0.5</td>
+          <td data-label="Date">2025-08-31</td>
+          <td data-label="Status"><span class="status noncompliant">Non-Compliant</span></td>
+          <td data-label="Actions" class="actions">
+            <a href="view_audit.html?id=2">View</a>
+            <a href="#" onclick="alert('PDF download simulation')">PDF</a>
+          </td>
+        </tr>
+        <tr>
+          <td data-label="ID">1</td>
+          <td data-label="System">web-server-01</td>
+          <td data-label="IP Address">192.168.1.10</td>
+          <td data-label="Date">2025-08-07</td>
+          <td data-label="Status"><span class="status compliant">Compliant</span></td>
+          <td data-label="Actions" class="actions">
+            <a href="view_audit.html?id=1">View</a>
+            <a href="#" onclick="alert('PDF download simulation')">PDF</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div id="empty" class="empty" style="display:none">No audits match the filters.</div>
+  </div>
+    <a href="add_audit.html">+ Add New Audit</a>
+
+
+  <script>
+    (function(){
+      const rows = Array.from(document.querySelectorAll('#auditTable tbody tr'));
+      const totalCount = document.getElementById('totalCount');
+      const setCount = ()=> totalCount.textContent = rows.filter(r=>r.style.display!=='none').length;
+      const elSystem = document.getElementById('filterSystem');
+      const elFrom = document.getElementById('filterFrom');
+      const elTo = document.getElementById('filterTo');
+      const elStatus = document.getElementById('filterStatus');
+      function applyFilters(){
+        const sys = elSystem.value.trim().toLowerCase();
+        const from = elFrom.value;
+        const to = elTo.value;
+        const status = elStatus.value;
+        let visible = 0;
+        rows.forEach(r=>{
+          const system = r.children[1].textContent.toLowerCase();
+          const date = r.children[3].textContent;
+          const stat = r.children[4].textContent.trim();
+          let ok = true;
+          if(sys && system.indexOf(sys)===-1) ok=false;
+          if(status && stat!==status) ok=false;
+          if(from && date < from) ok=false;
+          if(to && date > to) ok=false;
+          r.style.display = ok ? '' : 'none';
+          if(ok) visible++;
+        });
+        document.getElementById('empty').style.display = visible ? 'none' : '';
+        setCount();
+      }
+      [elSystem,elFrom,elTo,elStatus].forEach(i=>i.addEventListener('input',applyFilters));
+      setCount();
+    })();
+  </script>
+</body>
+</html>

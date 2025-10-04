@@ -1,0 +1,71 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>View Audit - Infra Audit</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:Inter,Arial,sans-serif;margin:24px;background:#f4f6f8;color:#111}
+    .card{background:#fff;padding:18px;border-radius:10px;max-width:900px;margin:auto;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+    .meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .meta div{font-size:14px;color:#374151}
+    h2{margin:0 0 8px;font-size:18px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px solid #eef2f6;text-align:left}
+    th{background:#f8fafb;color:#6b7280;font-weight:600}
+    .status{padding:6px 10px;border-radius:999px;font-weight:700}
+    .status.Pass{background:#ecfeff;color:#0f766e}
+    .status.Fail{background:#fff1f2;color:#991b1b}
+    .status.Warning{background:#fffbeb;color:#92400e}
+    .top-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+    .btn{background:#0ea5a4;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;border:0;cursor:pointer;font-weight:600}
+    .muted{color:#6b7280;font-size:14px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <a href="index.html" style="text-decoration:none;color:#0ea5a4;font-weight:600">← Back to dashboard</a>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <h2 id="title">Audit Report — web-server-01</h2>
+        <div class="muted" id="subtitle">IP: 192.168.1.10 • Date: 2025-08-07 • Auditor: John Doe</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:700">Status: <span id="overallStatus" class="status Pass">Compliant</span></div>
+        <div class="top-actions">
+          <button class="btn" onclick="alert('PDF download simulation')">Download PDF</button>
+          <button class="btn" style="background:#6366f1" onclick="alert('Email simulation')">Email</button>
+        </div>
+      </div>
+    </div>
+
+    <section style="margin-top:14px">
+      <h3 style="margin:0 0 8px">Remarks</h3>
+      <p id="remarks" class="muted">All critical services patched. Antivirus active. Minor: OS patches pending on one server.</p>
+    </section>
+
+    <section style="margin-top:14px">
+      <h3 style="margin:0 0 8px">Items</h3>
+      <table aria-label="Audit items">
+        <thead>
+          <tr><th>Item</th><th>Status</th><th>Notes</th></tr>
+        </thead>
+        <tbody id="itemsBody">
+          <tr><td>Firewall</td><td><span class="status Pass">Pass</span></td><td>Rulesets validated</td></tr>
+          <tr><td>OS Patch</td><td><span class="status Fail">Fail</span></td><td>2 critical updates pending</td></tr>
+          <tr><td>Antivirus</td><td><span class="status Warning">Warning</span></td><td>License expires in 5 days</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    (function(){
+      const params = new URLSearchParams(location.search);
+      const id = params.get('id') || '1';
+      document.getElementById('title').textContent = `Audit Report — web-server-0${id}`;
+    })();
+  </script>
+</body>
+</html>

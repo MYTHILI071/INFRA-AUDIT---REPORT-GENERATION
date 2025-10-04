@@ -1,0 +1,142 @@
+<!-- add_audit.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Add Audit - Infra Audit</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:Inter,Arial,sans-serif;margin:24px;background:#f4f6f8;color:#111}
+    .card{background:#fff;padding:18px;border-radius:10px;max-width:920px;margin:auto;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+    h2{margin:0 0 12px;font-size:18px}
+    label{display:block;margin-top:12px;font-weight:600;color:#374151}
+    input[type="text"],input[type="date"],select,textarea{width:100%;padding:10px;border:1px solid #e6edf3;border-radius:8px;margin-top:6px;font-size:14px}
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    .items{margin-top:12px}
+    .item{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+    .item input{flex:1}
+    .small{width:140px}
+    .btn{background:#0ea5a4;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;border:0;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:#0ea5a4;border:1px solid #cfeceb}
+    .actions{margin-top:14px;display:flex;gap:8px;justify-content:flex-end}
+    .note{font-size:13px;color:#6b7280;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <a href="index.html" style="text-decoration:none;color:#0ea5a4;font-weight:600">← Back to dashboard</a>
+    <h2>Add Infrastructure Audit</h2>
+
+    <form id="auditForm" onsubmit="event.preventDefault();submitDemo();">
+      <div class="row">
+        <div class="col">
+          <label>System Name</label>
+          <input id="systemName" required placeholder="e.g., web-server-01" />
+        </div>
+        <div class="col">
+          <label>IP Address</label>
+          <input id="ipAddress" required placeholder="e.g., 192.168.1.10" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Audit Date</label>
+          <input id="auditDate" type="date" required />
+        </div>
+        <div class="col">
+          <label>Auditor Name</label>
+          <input id="auditorName" required placeholder="Auditor full name" />
+        </div>
+      </div>
+
+      <label>Status</label>
+      <select id="status">
+        <option>Compliant</option>
+        <option>Non-Compliant</option>
+      </select>
+
+      <label>Remarks</label>
+      <textarea id="remarks" rows="3" placeholder="General remarks..."></textarea>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px">
+        <h3 style="margin:0;font-size:15px">Audit Items</h3>
+        <div>
+          <button type="button" class="btn ghost" onclick="addItem()">+ Add item</button>
+        </div>
+      </div>
+
+      <div id="items" class="items">
+        <!-- template item -->
+        <div class="item">
+          <input class="item-name" placeholder="Item name (e.g., Firewall)" />
+          <select class="item-status small">
+            <option>Pass</option><option>Fail</option><option>Warning</option>
+          </select>
+          <input class="item-notes" placeholder="Notes" />
+          <button type="button" onclick="removeItem(this)" class="btn ghost">Remove</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn ghost" onclick="resetForm()">Reset</button>
+        <button type="submit" class="btn">Save Audit (demo)</button>
+      </div>
+
+      <div class="note">This HTML-only demo does not store data on a server. Use save_audit.php backend to persist.</div>
+    </form>
+  </div>
+  <a href="view_audit.html">Submit & View Audit</a>
+
+  <script>
+    function addItem(){
+      const cont = document.getElementById('items');
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        <input class="item-name" placeholder="Item name (e.g., OS Patch)" />
+        <select class="item-status small">
+          <option>Pass</option><option>Fail</option><option>Warning</option>
+        </select>
+        <input class="item-notes" placeholder="Notes" />
+        <button type="button" onclick="removeItem(this)" class="btn ghost">Remove</button>
+      `;
+      cont.appendChild(div);
+    }
+    function removeItem(btn){
+      const p = btn.closest('.item');
+      if(p) p.remove();
+    }
+    function resetForm(){
+      document.getElementById('auditForm').reset();
+      const items = document.getElementById('items');
+      items.innerHTML = '';
+      addItem();
+    }
+    function submitDemo(){
+      // collect values and show a preview alert (demo only)
+      const data = {
+        system: document.getElementById('systemName').value,
+        ip: document.getElementById('ipAddress').value,
+        date: document.getElementById('auditDate').value,
+        auditor: document.getElementById('auditorName').value,
+        status: document.getElementById('status').value,
+        remarks: document.getElementById('remarks').value,
+        items: []
+      };
+      document.querySelectorAll('#items .item').forEach(it=>{
+        data.items.push({
+          name: it.querySelector('.item-name').value,
+          status: it.querySelector('.item-status').value,
+          notes: it.querySelector('.item-notes').value
+        });
+      });
+      alert('Demo: Audit prepared for save.\n\n' + JSON.stringify(data,null,2));
+      // In a real app, POST `data` to save_audit.php using fetch()
+    }
+    // initialize with one item
+    (function(){ if(document.querySelectorAll('#items .item').length===0) addItem(); })();
+  </script>
+</body>
+</html>
